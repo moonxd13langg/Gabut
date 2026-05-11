@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Dash 500 - Luar Angkasa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        space: '#0B0E27',
+                        neonblue: '#00CCFF',
+                        neonpurple: '#9D00FF',
+                        neongreen: '#00FF9C',
+                        neonred: '#FF2E63',
+                        gold: '#FFD700',
+                    },
+                    fontFamily: {
+                        game: ['"Press Start 2P"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Press Start 2P', cursive;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0B0E27 0%, #1A1040 50%, #050820 100%);
+            overflow: hidden;
+        }
+
+        /* Bintang bergerak */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, white, transparent),
+                radial-gradient(2px 2px at 60px 70px, white, transparent),
+                radial-gradient(1px 1px at 50px 50px, white, transparent),
+                radial-gradient(1px 1px at 130px 80px, white, transparent),
+                radial-gradient(2px 2px at 90px 10px, white, transparent);
+            background-size: 200px 200px;
+            animation: starMove 30s linear infinite;
+            z-index: 1;
+        }
+
+        .stars2 {
+            background-size: 300px 300px;
+            animation-duration: 50s;
+            opacity: 0.7;
+        }
+
+        .stars3 {
+            background-size: 400px 400px;
+            animation-duration: 70s;
+            opacity: 0.5;
+        }
+
+        @keyframes starMove {
+            from { transform: translateY(0); }
+            to { transform: translateY(-200px); }
+        }
+
+        /* Efek berkedip */
+        .glow {
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+
+        .text-shadow {
+            text-shadow: 0 0 10px #00CCFF, 0 0 20px #00CCFF, 0 0 30px #00CCFF;
+        }
+
+        .gold-shadow {
+            text-shadow: 0 0 10px #FFD700, 0 0 20px #FFD700, 0 0 30px #FFA500;
+        }
+
+        /* Animasi */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .float { animation: float 3s ease-in-out infinite; }
+        .pulse { animation: pulse 1.5s ease-in-out infinite; }
+        .rotate { animation: rotate 10s linear infinite; }
+
+        /* Game canvas */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+        }
+
+        /* Panel */
+        .panel {
+            background: rgba(11, 14, 39, 0.85);
+            border: 2px solid rgba(0, 204, 255, 0.4);
+            box-shadow: 0 0 25px rgba(0, 204, 255, 0.3);
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+
+        .btn {
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Latar Belakang Luar Angkasa -->
+    <div class="stars stars3"></div>
+    <div class="stars stars2"></div>
+    <div class="stars"></div>
+
+    <!-- Elemen Langit Tambahan -->
+    <div class="fixed top-1/4 right-20 w-20 h-20 rounded-full bg-gradient-to-br from-yellow-200 to-orange-500 opacity-70 blur-sm rotate" style="animation-duration: 60s;"></div>
+    <div class="fixed bottom-1/3 left-32 w-14 h-14 rounded-full bg-gradient-to-br from-purple-300 to-pink-500 opacity-60 blur-sm float"></div>
+
+    <!-- Layar Utama -->
+    <div id="mainMenu" class="fixed inset-0 flex flex-col items-center justify-center z-20">
+        <h1 class="text-4xl md:text-6xl text-neonblue text-shadow mb-6 float">SPACE DASH 500</h1>
+        <p class="text-neonpurple mb-12">Lompat, Hindari, Taklukkan 500 Level!</p>
+        
+        <div class="panel rounded-xl p-8 space-y-6 min-w-[350px] text-center">
+            <div class="flex justify-between items-center text-lg mb-4">
+                <span>Uang Kamu:</span>
+                <span class="text-gold gold-shadow text-xl" id="coinDisplay">0 🪙</span>
+            </div>
+            <div class="flex justify-between items-center text-lg">
+                <span>Level Saat Ini:</span>
+                <span class="text-neongreen font-bold text-xl" id="levelDisplay">1 / 500</span>
+            </div>
+            
+            <button onclick="startGame()" class="btn w-full py-3 bg-neongreen text-space rounded-lg font-bold text-lg shadow-lg shadow-neongreen/30">
+                <i class="fa fa-play mr-2"></i> MULAI BERMAIN
+            </button>
+            
+            <button onclick="openShop()" class="btn w-full py-3 bg-neonpurple rounded-lg font-bold text-lg shadow-lg shadow-neonpurple/30">
+                <i class="fa fa-user-circle mr-2"></i> GANTI AVATAR
+            </button>
+            
+            <button onclick="openHelp()" class="btn w-full py-3 bg-neonblue rounded-lg font-bold text-lg shadow-lg shadow-neonblue/30">
+                <i class="fa fa-question-circle mr-2"></i> CARA MAIN
+            </button>
+        </div>
+    </div>
+
+    <!-- Layar Toko Avatar -->
+    <div id="shopMenu" class="fixed inset-0 bg-black/70 flex items-center justify-center z-30 hidden">
+        <div class="panel rounded-xl p-8 max-w-3xl w-full max-h-[90vh] overflow-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl text-neonpurple text-shadow">TOKO AVATAR LUAR ANGKASA</h2>
+                <span class="text-gold gold-shadow text-xl">🪙 <span id="shopCoin">0</span></span>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 mb-6" id="avatarList">
+                <!-- Avatar akan dimuat lewat JS -->
+            </div>
+
+            <button onclick="closeShop()" class="btn w-full py-3 bg-neonred rounded-lg font-bold">
+                <i class="fa fa-arrow-left mr-2"></i> KEMBALI KE MENU
+            </button>
+        </div>
+    </div>
+
+    <!-- Layar Bantuan -->
+    <div id="helpMenu" class="fixed inset-0 bg-black/70 flex items-center justify-center z-30 hidden">
+        <div class="panel rounded-xl p-8 max-w-xl w-full">
+            <h2 class="text-2xl text-neonblue text-shadow mb-6">📖 CARA BERMAIN</h2>
+            <ul class="list-disc pl-6 space-y-3 text-sm leading-relaxed">
+                <li><strong>Klik Kiri Mouse / Tekan Spasi / Panah Atas</strong> untuk melompat.</li>
+                <li><strong>Hindari semua rintangan</strong> yang bergerak mendekat.</li>
+                <li><strong>Semakin tinggi level, makin cepat gerakan & makin sulit rintangannya.</strong></li>
+                <li><strong>Total ada 500 level</strong> yang bisa kamu taklukkan!</li>
+                <li><strong>Setiap menang dapat koin</strong> untuk beli avatar baru di toko.</li>
+                <li>Progres permainan tersimpan otomatis di perangkatmu 🚀</li>
+            </ul>
+            <button onclick="closeHelp()" class="btn w-full py-3 bg-neongreen rounded-lg font-bold mt-8">
+                MENGERTI!
+            </button>
+        </div>
+    </div>
+
+    <!-- Layar Permainan -->
+    <div id="gameUI" class="fixed inset-0 z-20 hidden pointer-events-none">
+        <canvas id="gameCanvas"></canvas>
+        <div class="absolute top-4 left-4 flex flex-col gap-4 z-30 pointer-events-auto">
+            <div class="panel rounded-lg p-3 flex items-center gap-3">
+                <span class="text-sm">Level:</span>
+                <span class="text-neongreen font-bold" id="gameLevel">1</span>
+            </div>
+            <div class="panel rounded-lg p-3 flex items-center gap-3">
+                <span class="text-sm">🪙:</span>
+                <span class="text-gold font-bold" id="gameCoin">0</span>
+            </div>
+        </div>
+        <button onclick="pauseGame()" class="absolute top-4 right-4 panel rounded-lg p-3 pointer-events-auto">
+            <i class="fa fa-pause text-xl"></i>
+        </button>
+    </div>
+
+    <!-- Layar Jeda / Kalah / Menang -->
+    <div id="pauseOverlay" class="fixed inset-0 bg-black/80 flex items-center justify-center z-40 hidden">
+        <div class="panel rounded-xl p-8 text-center min-w-[350px]">
+            <h2 id="pauseTitle" class="text-2xl mb-6 text-neonblue">PERMAINAN DIJEDA</h2>
+            <p id="pauseDesc" class="mb-8">Tekan tombol di bawah untuk lanjutkan</p>
+            
+            <div id="winInfo" class="hidden mb-6 p-4 rounded-lg bg-neongreen/20 border border-neongreen/40">
+                <p class="text-lg">🎉 LEVEL <span id="winLevel">1</span> SELESAI!</p>
+                <p class="text-gold mt-2">+<span id="rewardCoin">0</span> 🪙 Didapatkan!</p>
+            </div>
+            
+            <div id="loseInfo" class="hidden mb-6 p-4 rounded-lg bg-neonred/20 border border-neonred/40">
+                <p class="text-lg">💥 KALAH!</p>
+                <p class="text-sm mt-2">Coba lagi untuk taklukkan level ini!</p>
+            </div>
+
+            <button onclick="resumeGame()" class="btn w-full py-3 bg-neongreen rounded-lg font-bold mb-4">
+                <i class="fa fa-play mr-2"></i> LANJUTKAN
+            </button>
+            <button onclick="quitGame()" class="btn w-full py-3 bg-neonred rounded-lg font-bold">
+                <i class="fa fa-arrow-left mr-2"></i> KEMBALI KE MENU
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ---------------------- DATA PERMAINAN ----------------------
+        let gameState = {
+            level: 1,
+            coins: 0,
+            isPlaying: false,
+            isPaused: false,
+            currentAvatar: 0,
+            avatars: [
+                { id: 0, name: "Pesawat Dasar", price: 0, color: "#00CCFF", owned: true },
+                { id: 1, name: "Roket Ungu", price: 100, color: "#9D00FF", owned: false },
+                { id: 2, name: "Kapal Hijau", price: 250, color: "#00FF9C", owned: false },
+                { id: 3, name: "Naga Luar Angkasa", price: 500, color: "#FF2E63", owned: false },
+                { id: 4, name: "Bintang Emas", price: 1000, color: "#FFD700", owned: false },
+                { id: 5, name: "Robot Galaksi", price: 1800, color: "#FF8C00", owned: false },
+                { id: 6, name: "Komet Biru", price: 2800, color: "#4169E1", owned: false },
+                { id: 7, name: "Matahari Terbang", price: 4000, color: "#FF4500", owned: false },
+                { id: 8, name: "Raja Semesta", price: 6000, color: "#800080", owned: false },
+                { id: 9, name: "Legenda Angkasa", price: 10000, color: "#FFFFFF", owned: false }
+            ]
+        };
+
+        // Muat progres dari penyimpanan lokal
+        function loadProgress() {
+            const saved = localStorage.getItem("spaceDashSave");
+            if (saved) {
+                gameState = JSON.parse(saved);
+            }
+            updateAllDisplays();
+        }
+
+        // Simpan progres
+        function saveProgress() {
+            localStorage.setItem("spaceDashSave", JSON.stringify(gameState));
+            updateAllDisplays();
+        }
+
+        // Perbarui semua tampilan angka
+        function updateAllDisplays() {
+            document.getElementById("coinDisplay").textContent = `${gameState.coins} 🪙`;
+            document.getElementById("levelDisplay").textContent = `${gameState.level} / 500`;
+            document.getElementById("shopCoin").textContent = gameState.coins;
+            document.getElementById("gameLevel").textContent = gameState.level;
+            document.getElementById("gameCoin").textContent = gameState.coins;
+        }
+
+        // ---------------------- MENU & TOKO ----------------
